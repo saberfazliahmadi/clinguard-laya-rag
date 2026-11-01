@@ -11,6 +11,8 @@
 https://github.com/user-attachments/assets/bc322a54-3fb1-4751-9aba-44ae33676dac
 
 ![ClinGuard RAG 5-stage decision layer](images/ClinGuard-RAG_5-Stage_Decision_Layer.png)
+![ClinGuard RAG idea_2](https://github.com/saberfazliahmadi/clinguard-laya-rag/blob/main/images/O2.png)
+![ClinGuard RAG idea_3](https://github.com/saberfazliahmadi/clinguard-laya-rag/blob/main/images/O3.png)
 
 # ClinGuard-RAG (`clinguard-laya-rag`)
 
