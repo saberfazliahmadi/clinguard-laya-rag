@@ -1,28 +1,16 @@
-![ClinGuard RAG cover](images/clinguard-rag-cover.png)
-
-<p align="center">
-  <strong>🎥▶ Watch this Project Overview to Understand it Easily & Quickly :)</strong>
-</p>
-
-<p align="center">
-  🔊 <em>click the speaker icon on video player to unmute</em>
-</p>
-
-https://github.com/user-attachments/assets/bc322a54-3fb1-4751-9aba-44ae33676dac
-
-![ClinGuard RAG idea_2](https://github.com/saberfazliahmadi/clinguard-laya-rag/blob/main/images/O2.png)
-</br>
-![ClinGuard RAG idea_3](https://github.com/saberfazliahmadi/clinguard-laya-rag/blob/main/images/O3.png)
-</br>
-![ClinGuard RAG 5-stage decision layer](images/ClinGuard-RAG_5-Stage_Decision_Layer.png)
-
 # ClinGuard-RAG (`clinguard-laya-rag`)
 
-**A safety and fact-checking layer for medical AI search systems (RAG). It filters out wrong look-alike search results, warns doctors when medical guidelines disagree, and refuses to guess when evidence is missing.**
+**A safety and fact-checking layer for medical AI search (RAG) that filters out wrong look-alike search results, warns doctors when medical guidelines disagree, and refuses to guess when evidence is missing.**
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://www.apache.org/licenses/LICENSE-2.0)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![CI Status](https://github.com/saberfazliahmadi/clinguard-laya-rag/actions/workflows/ci.yml/badge.svg)](https://github.com/saberfazliahmadi/clinguard-laya-rag/actions)
+
+<p align="center"><img src="assets/linkedin/clinguard_rag_flow.gif" alt="ClinGuard-RAG 5-stage clinical safety and verification pipeline animated overview" width="760"></p>
+
+<p align="center"><em>Standard unguarded RAG vs. ClinGuard-RAG: 5 stages of System-1 checks, claim-score calibration, and fixed Python rules (offline benchmark fixtures).</em></p>
+
+<p align="center"><a href="#video-overview">🎥 Watch the project overview video</a></p>
 
 ---
 
@@ -54,6 +42,18 @@ Instead of trusting one text-writing AI to check its own work, `ClinGuard-RAG` a
 | **Search finds a child's dose for an adult** (`EVAL-02`) | Uses the wrong child dose in the adult answer. | **Blocks the child passage** in Stage 3 and only uses the adult passage (`RULE 6`). |
 | **2025 and 2019 guidelines disagree** (`EVAL-03`) | Blends them or hides one side. | **Shows a `CLINICAL CONFLICT WARNING` banner** with both guidelines side by side (`RULE 5`). |
 | **Handbook has no answer or model is unsure** (`EVAL-05`, `EVAL-09`) | Guesses and sounds overly confident. | **Lowers overconfident scores ($T=1.4$) and refuses to guess** (`RULE 3` / `RULE 4`). |
+
+### Video Overview
+
+<p align="center">
+  <strong>🎥▶ Watch this Project Overview to Understand it Easily & Quickly :)</strong>
+</p>
+
+<p align="center">
+  🔊 <em>click the speaker icon on video player to unmute</em>
+</p>
+
+https://github.com/user-attachments/assets/bc322a54-3fb1-4751-9aba-44ae33676dac
 
 ---
 
@@ -228,6 +228,21 @@ flowchart TD
    - **Input:** Outputs from Stages 1, 2, 3, and 4.
    - **Action:** Evaluates 6 plain Python rules (`RULE_1` to `RULE_6`) in strict order, reading every threshold from `PolicyConfig`. If any stage raises (backend outage, missing or malformed System-1 answer, oversized state), the pipeline fails closed to `ESCALATE_UNVERIFIED_OR_CONFLICT` (`SYSTEM1_BACKEND_FAILURE_FAIL_CLOSED`).
    - **Output:** A validated Pydantic `AuditRecord` containing the final decision, rule name, user response, all intermediate probabilities, the PHI-scrubbed query, per-head temperatures, the `PolicyConfig` used, the package version, and a UTC timestamp.
+
+### Concept Illustrations
+
+> **These images are illustrations, not measured results.** The `40%` and `100%` accuracy figures are decisions on `10` offline fixture cases ([Section 7](#7-evaluation-results-and-calibration-analysis)). This project does not guarantee clinical accuracy or data privacy, and it has not measured live model speed. Where an image differs from the stage table above, follow the table.
+
+<details>
+<summary><strong>Click to view additional concept illustrations</strong></summary>
+
+![ClinGuard RAG 5-stage decision layer](images/ClinGuard-RAG_5-Stage_Decision_Layer.png)
+
+![ClinGuard RAG cover](images/clinguard-rag-cover.png)
+
+![ClinGuard RAG idea_2](https://github.com/saberfazliahmadi/clinguard-laya-rag/blob/main/images/O2.png)
+
+</details>
 
 ---
 
@@ -758,6 +773,8 @@ For more details, see [`docs/evaluation_report.md`](docs/evaluation_report.md).
 ```text
 clinguard-laya-rag/
 ├── .github/workflows/ci.yml               # GitHub Actions CI (ruff, mypy, pytest, benchmark on 3.10-3.13; pip-audit; Docker build)
+├── assets/linkedin/
+│   └── clinguard_rag_flow.gif             # Animated 5-stage pipeline overview (shown at the top of this README)
 ├── data/
 │   ├── clinical_guidelines_corpus.json    # 10 guideline excerpts + pediatric/hepatic hard negatives
 │   └── evaluation_benchmark.json          # 16 benchmark cases (6 calibration + 10 held-out test)
@@ -767,10 +784,13 @@ clinguard-laya-rag/
 │   ├── evaluation_report.md               # Case-by-case 5-mode ablation & calibration report
 │   └── research_review.md                 # Literature review & arXiv paper disambiguation
 ├── images/
-│   └── ClinGuard-RAG_5-Stage_Decision_Layer.png  # 5-stage architecture overview diagram
+│   ├── ClinGuard-RAG_5-Stage_Decision_Layer.png  # 5-stage architecture overview diagram
+│   ├── clinguard-rag-cover.png            # Project cover banner
+│   └── O2.png                             # Concept illustration: System 2 vs. System 1
 ├── scripts/
 │   ├── __init__.py                        # Package marker for test imports
 │   ├── demo_cli.py                        # CLI to print the JSON AuditRecord for any case/mode
+│   ├── generate_linkedin_gif.py           # Renders the animated overview GIF (needs Pillow, not in the lockfile)
 │   └── run_evaluation.py                  # Reproducible 5-mode ablation & calibration benchmark
 ├── src/clinguard_rag/
 │   ├── __init__.py                        # Package exports
@@ -788,6 +808,7 @@ clinguard-laya-rag/
 │   ├── test_pipeline_and_policy.py        # End-to-end 5-mode integration & live-adapter unit tests
 │   ├── test_retriever_and_router.py       # Unit tests for hybrid RRF retrieval & 2-step routing
 │   └── test_safety_regressions.py         # Fail-closed, grounding, injection, PHI-audit & endpoint-guard regressions
+├── .gitattributes                         # LF line endings for text files; images and documents marked binary
 ├── .env.example                           # Example environment variables for optional live backends
 ├── Dockerfile                             # Non-root test/evaluation image installing from requirements.lock
 ├── LICENSE                                # Apache License 2.0 full text
