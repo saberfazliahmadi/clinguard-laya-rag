@@ -1,0 +1,8 @@
+# Normalize text files to LF in the repository and in every working tree.
+* text=auto eol=lf
+
+# Binary assets: never convert or diff as text.
+*.png binary
+*.jpg binary
+*.pdf binary
+*.docx binary

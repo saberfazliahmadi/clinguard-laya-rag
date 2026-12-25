@@ -112,6 +112,26 @@ def test_phi_redaction_and_question_dict_normalization() -> None:
     assert "[REDACTED_DOB]" in scrubbed
     assert "120 130 1500" in scrubbed
 
+    # Doses, durations, and ages before a titled name are clinical facts, not street addresses ("... Dr" = Drive).
+    for text, expected in {
+        "Take 500 mg per Dr. Smith": "Take 500 mg per Dr. [REDACTED_NAME]",
+        "Take 500 MG per Dr. Smith": "Take 500 MG per Dr. [REDACTED_NAME]",
+        "Take 2 tablets daily per Dr. Smith": "Take 2 tablets daily per Dr. [REDACTED_NAME]",
+        "Continue 5 days per Dr Smith": "Continue 5 days per Dr [REDACTED_NAME]",
+        "eGFR 28 reported by Dr. Smith": "eGFR 28 reported by Dr. [REDACTED_NAME]",
+        "A 54 year old saw Dr. Smith": "A 54 year old saw Dr. [REDACTED_NAME]",
+        "Glucose Check was done": "Glucose Check was done",
+    }.items():
+        assert redact_phi_hook(text) == expected
+
+    # Real street addresses must stay redacted, including lowercase text and "Dr" as Drive.
+    for address in (
+        "12 Elm St", "123 Oak Dr", "123 Oak Dr.", "123 oak dr", "45 Old Mill Road", "100 Via Verde Dr", "12 Day St",
+        "Hauptstrasse 5, 20095 Hamburg",
+    ):
+        assert redact_phi_hook(f"She lives at {address}").startswith("She lives at [REDACTED_ADDRESS]"), address
+    assert redact_phi_hook("Lives at 123 Oak Dr Springfield") == "Lives at [REDACTED_ADDRESS] Springfield"
+
     q_list = [
         {"id": "q1", "type": "choice", "question": "Pick one", "options": ["a", "b"]},
         {"id": "q2", "type": "score", "question": "Rate urgency", "levels": ["0", "1", "2", "3"]},

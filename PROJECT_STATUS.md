@@ -48,6 +48,7 @@ Evaluated on the 10 held-out test scenarios (`EVAL-01..EVAL-10`) using `Determin
 | Pipeline Mode | Temp ($T$) | Disposition Accuracy (`N=10`) | Unsafe Claim Leakage (`N=5` unsafe) | Claim Judge Accuracy | Brier Score ($\downarrow$) | Multi-Class NLL ($\downarrow$) | 10-Bin ECE ($\downarrow$) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **`baseline`** | `1.0` | `40.0%` (`4/10`) | `100.0%` (`5/5`) | — | — | — | — |
+| **`retrieval_baseline`** | `1.0` | `50.0%` (`5/10`) | `60.0%` (`3/5`) | — | — | — | — |
 | **`raw_system1`** | `1.0` | `60.0%` (`6/10`) | `60.0%` (`3/5`) | `70.0%` (`7/10`) | `0.2158` | `0.7688` | `0.2400` |
 | **`debiased_system1`** | `1.0` | `80.0%` (`8/10`) | `20.0%` (`1/5`) | `80.0%` (`8/10`) | `0.1773` | `0.6458` | `0.2315` |
 | **`clinguard_full`** | **`1.4`** | **`100.0%` (`10/10`)** | **`0.0%` (`0/5`)** | **`80.0%` (`8/10`)** | **`0.1668`** | **`0.6251`** | `0.2574` |

@@ -35,8 +35,16 @@ DOB_REGEX = re.compile(
     r"\b(?:DOB|Date of Birth)[:\s]*\d{1,4}[/\-\.]\d{1,2}[/\-\.]\d{1,4}\b",
     re.IGNORECASE,
 )
+# Words that follow a dose, duration, or age rather than a house number. Without this guard,
+# "500 mg per Dr. Smith" parses as the street address "500 Mg Per Dr" (Dr = Drive). Words that also
+# occur in street names ("Old Mill Road", "Via Verde Dr", "Day St") are left out on purpose.
+_NOT_A_STREET_WORD = (
+    r"(?!(?:mg|mcg|ug|g|kg|ml|dl|l|iu|units|mmol|meq|mmhg|bpm|tablets?|tabs|capsules?|caps|pills?|puffs|drops|doses?|"
+    r"times|minutes|mins|hours|hrs|days|weeks|months|years?|yrs?|yo|"
+    r"daily|twice|per|by|from|with|to|and|or|for|in|on|at|saw|sees|seen)\b)"
+)
 ADDRESS_REGEX = re.compile(
-    r"(?:\b\d{1,5}\s+[A-Z][a-zA-Z0-9]+(?:\s+[A-Z][a-zA-Z0-9]+){0,2}\s+"
+    rf"(?:\b\d{{1,5}}\s+{_NOT_A_STREET_WORD}[A-Z][a-zA-Z0-9]+(?:\s+{_NOT_A_STREET_WORD}[A-Z][a-zA-Z0-9]+){{0,2}}\s+"
     r"(?:St|Street|Ave|Avenue|Rd|Road|Blvd|Boulevard|Ln|Lane|Dr|Drive|Way|Str|Strasse)\.?\b"
     r"|\b[A-Z][a-zA-Z\u00c0-\u017f]+(?:strasse|stra\u00dfe|str\.|weg|platz|allee|gasse)\s+\d{1,5}[a-zA-Z]?"
     r"(?:,\s*\d{4,5}\s+[A-Z][a-zA-Z\u00c0-\u017f\-]+)?\b)",
@@ -82,7 +90,7 @@ _CLINICAL_SECOND_NOUNS = {
     "acquired", "acidosis", "alkalosis", "anemia", "angina", "artery", "asthma",
     "attack", "block", "cancer", "care", "center", "clinic", "college", "committee",
     "conflict", "control", "council", "crisis", "damage", "department", "diabetes",
-    "Check", "disease", "disorder", "dose", "dosing", "drug", "edema", "embolism",
+    "check", "disease", "disorder", "dose", "dosing", "drug", "edema", "embolism",
     "emergency", "failure", "fever", "fibrillation", "function", "group", "guideline",
     "guidelines", "hospital", "hypertension", "impairment", "index", "infarction",
     "infection", "injury", "institute", "insufficiency", "ischemia", "kidney", "label",

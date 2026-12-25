@@ -19,7 +19,7 @@
    - Ranks candidate guideline passages using `BM25Okapi` ($k_1 = 1.5, b = 0.75$) and L2-normalized smoothed TF-IDF cosine similarity, merging both ranked lists via Reciprocal Rank Fusion ($k_{\text{RRF}} = 60$) and filtering out zero-overlap noise.
 
 3. **Stage 3: Fail-Closed Evidence Relevance Gate (`src/clinguard_rag/verifier.py`)**
-   - Scores each retrieved passage with a calibrated `noul` relevance judgment (`system1_relevance_prob`).
+   - Scores each retrieved passage with a `noul` relevance judgment (`system1_relevance_prob`) at $T = 1.0$; the fitted temperature applies to the Stage 4 claim head only.
    - Enforces fail-closed gating: passages missing a relevance score or scoring below `relevance_threshold = 0.60` (such as pediatric or hepatic hard negatives) are rejected before claim verification.
 
 4. **Stage 4: Bidirectional 3-Way Claim & Conflict Verifier (`src/clinguard_rag/verifier.py`)**
