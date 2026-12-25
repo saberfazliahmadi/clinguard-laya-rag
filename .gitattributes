@@ -3,6 +3,7 @@
 
 # Binary assets: never convert or diff as text.
 *.png binary
+*.gif binary
 *.jpg binary
 *.pdf binary
 *.docx binary
